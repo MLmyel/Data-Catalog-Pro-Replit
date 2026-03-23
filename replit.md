@@ -4,6 +4,25 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Artifacts
+
+### `artifacts/data-catalog` (`@workspace/data-catalog`)
+
+**Automated Data Catalog** — a frontend-only React + Vite app served at `/` on port 5173.
+
+Features:
+- Sidebar navigation with three screens: Catalog, New Query, AI Assistant
+- Role toggle in header: User (read-only) / Manager (shows delete controls)
+- Catalog screen: searchable/filterable data table of 12 mock entries with columns for table name, description, owner, tags, and creation date
+- New Query screen: SQL ingestion form with drag-and-drop file upload, code editor, metadata fields, tag autocomplete, and success toast
+- AI Assistant screen: ChatGPT-style chat with mock conversation history and typing indicator
+- Delete confirmation modal (Manager mode only)
+- All data is mock/hardcoded — no backend required
+
+Stack: React, Vite, Tailwind CSS v4, Lucide React, Wouter routing, shadcn/ui components
+
+Workflow: `PORT=5173 BASE_PATH=/ pnpm --filter @workspace/data-catalog run dev`
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
