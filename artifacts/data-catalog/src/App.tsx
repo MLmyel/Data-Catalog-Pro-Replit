@@ -13,8 +13,8 @@ function NotFound() {
   return (
     <div className="flex-1 flex items-center justify-center min-h-64">
       <div className="text-center">
-        <h2 className="text-lg font-semibold text-foreground">Page not found</h2>
-        <p className="text-sm text-muted-foreground mt-1">This page doesn't exist.</p>
+        <h2 className="text-lg font-semibold text-foreground">Página não encontrada</h2>
+        <p className="text-sm text-muted-foreground mt-1">Esta página não existe.</p>
       </div>
     </div>
   );
@@ -25,7 +25,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={CatalogPage} />
-        <Route path="/new-query" component={NewQueryPage} />
+        <Route path="/nova-consulta" component={NewQueryPage} />
         <Route path="/chat" component={ChatPage} />
         <Route component={NotFound} />
       </Switch>

@@ -5,7 +5,7 @@ export interface CatalogEntry {
   owner: string;
   tags: string[];
   createdAt: string;
-  type: "table" | "view" | "query";
+  type: "tabela" | "visao" | "consulta";
   database: string;
 }
 
@@ -19,123 +19,123 @@ export interface ChatMessage {
 export const MOCK_CATALOG: CatalogEntry[] = [
   {
     id: "1",
-    tableName: "tb_sales_orders",
-    description: "Transactional table containing all customer sales orders including line items, totals, and fulfillment status.",
-    owner: "data-engineering",
-    tags: ["sales", "orders", "transactional"],
-    createdAt: "2024-01-15",
-    type: "table",
-    database: "prod_dwh",
+    tableName: "tb_pedidos_venda",
+    description: "Tabela transacional contendo todos os pedidos de venda de clientes, incluindo itens, totais e status de entrega.",
+    owner: "engenharia-de-dados",
+    tags: ["vendas", "pedidos", "transacional"],
+    createdAt: "15/01/2024",
+    type: "tabela",
+    database: "prod_dw",
   },
   {
     id: "2",
-    tableName: "tb_customers",
-    description: "Master customer table with demographics, contact info, segmentation, and lifetime value metrics.",
-    owner: "crm-team",
-    tags: ["customers", "crm", "master-data"],
-    createdAt: "2024-01-20",
-    type: "table",
-    database: "prod_dwh",
+    tableName: "tb_clientes",
+    description: "Tabela mestre de clientes com dados demográficos, informações de contato, segmentação e métricas de valor vitalício.",
+    owner: "time-crm",
+    tags: ["clientes", "crm", "dados-mestre"],
+    createdAt: "20/01/2024",
+    type: "tabela",
+    database: "prod_dw",
   },
   {
     id: "3",
-    tableName: "vw_sales_by_customer",
-    description: "Aggregated view joining tb_sales_orders with tb_customers to provide revenue summaries per customer segment.",
+    tableName: "vw_vendas_por_cliente",
+    description: "Visão agregada que une tb_pedidos_venda com tb_clientes para fornecer resumos de receita por segmento de cliente.",
     owner: "analytics",
-    tags: ["sales", "customers", "join", "aggregated"],
-    createdAt: "2024-02-03",
-    type: "view",
-    database: "prod_dwh",
+    tags: ["vendas", "clientes", "join", "agregado"],
+    createdAt: "03/02/2024",
+    type: "visao",
+    database: "prod_dw",
   },
   {
     id: "4",
-    tableName: "qry_monthly_revenue",
-    description: "Monthly revenue breakdown by product category and region. Used by the finance dashboard.",
-    owner: "finance-bi",
-    tags: ["revenue", "finance", "monthly"],
-    createdAt: "2024-02-14",
-    type: "query",
-    database: "prod_dwh",
+    tableName: "qry_receita_mensal",
+    description: "Detalhamento de receita mensal por categoria de produto e região. Utilizado pelo painel financeiro.",
+    owner: "bi-financeiro",
+    tags: ["receita", "financeiro", "mensal"],
+    createdAt: "14/02/2024",
+    type: "consulta",
+    database: "prod_dw",
   },
   {
     id: "5",
-    tableName: "tb_products",
-    description: "Product catalog with SKUs, categories, pricing tiers, and inventory attributes.",
-    owner: "data-engineering",
-    tags: ["products", "inventory", "master-data"],
-    createdAt: "2024-02-22",
-    type: "table",
-    database: "prod_dwh",
+    tableName: "tb_produtos",
+    description: "Catálogo de produtos com SKUs, categorias, faixas de preço e atributos de estoque.",
+    owner: "engenharia-de-dados",
+    tags: ["produtos", "estoque", "dados-mestre"],
+    createdAt: "22/02/2024",
+    type: "tabela",
+    database: "prod_dw",
   },
   {
     id: "6",
-    tableName: "qry_top_customers_join",
-    description: "Query joining tb_sales_orders and tb_customers to rank top 100 customers by LTV in the last 12 months.",
+    tableName: "qry_top_clientes_join",
+    description: "Consulta que une tb_pedidos_venda e tb_clientes para classificar os 100 principais clientes por valor vitalício nos últimos 12 meses.",
     owner: "analytics",
-    tags: ["sales", "customers", "join", "ranking"],
-    createdAt: "2024-03-01",
-    type: "query",
-    database: "prod_dwh",
+    tags: ["vendas", "clientes", "join", "ranking"],
+    createdAt: "01/03/2024",
+    type: "consulta",
+    database: "prod_dw",
   },
   {
     id: "7",
-    tableName: "tb_marketing_campaigns",
-    description: "All marketing campaign definitions, channels, budgets, and target audiences.",
-    owner: "marketing-ops",
-    tags: ["marketing", "campaigns"],
-    createdAt: "2024-03-10",
-    type: "table",
+    tableName: "tb_campanhas_marketing",
+    description: "Todas as definições de campanhas de marketing, canais, orçamentos e públicos-alvo.",
+    owner: "ops-marketing",
+    tags: ["marketing", "campanhas"],
+    createdAt: "10/03/2024",
+    type: "tabela",
     database: "marketing_db",
   },
   {
     id: "8",
-    tableName: "vw_funnel_conversion",
-    description: "Marketing funnel view from lead acquisition through to closed deal, joining CRM and sales data.",
-    owner: "marketing-ops",
-    tags: ["funnel", "conversion", "join", "marketing"],
-    createdAt: "2024-03-18",
-    type: "view",
+    tableName: "vw_funil_conversao",
+    description: "Visão do funil de marketing desde a aquisição de leads até o fechamento, unindo dados de CRM e vendas.",
+    owner: "ops-marketing",
+    tags: ["funil", "conversao", "join", "marketing"],
+    createdAt: "18/03/2024",
+    type: "visao",
     database: "marketing_db",
   },
   {
     id: "9",
-    tableName: "tb_support_tickets",
-    description: "Customer support ticket history with resolution times, categories, and CSAT scores.",
-    owner: "cx-team",
-    tags: ["support", "customers", "csat"],
-    createdAt: "2024-04-02",
-    type: "table",
+    tableName: "tb_chamados_suporte",
+    description: "Histórico de chamados de suporte ao cliente com tempos de resolução, categorias e pontuações CSAT.",
+    owner: "time-cx",
+    tags: ["suporte", "clientes", "csat"],
+    createdAt: "02/04/2024",
+    type: "tabela",
     database: "cx_db",
   },
   {
     id: "10",
-    tableName: "qry_churn_prediction_features",
-    description: "Feature set query for ML churn model, combining purchase recency, frequency, and support signals.",
-    owner: "data-science",
-    tags: ["churn", "ml", "customers", "join"],
-    createdAt: "2024-04-15",
-    type: "query",
-    database: "prod_dwh",
+    tableName: "qry_features_churn",
+    description: "Conjunto de features para modelo de ML de churn, combinando recência, frequência de compras e sinais de suporte.",
+    owner: "ciencia-de-dados",
+    tags: ["churn", "ml", "clientes", "join"],
+    createdAt: "15/04/2024",
+    type: "consulta",
+    database: "prod_dw",
   },
   {
     id: "11",
-    tableName: "tb_regions",
-    description: "Lookup table for geographic regions, countries, and territory assignments.",
-    owner: "data-engineering",
-    tags: ["geography", "lookup", "master-data"],
-    createdAt: "2024-04-20",
-    type: "table",
-    database: "prod_dwh",
+    tableName: "tb_regioes",
+    description: "Tabela de domínio para regiões geográficas, países e atribuições de território.",
+    owner: "engenharia-de-dados",
+    tags: ["geografia", "dominio", "dados-mestre"],
+    createdAt: "20/04/2024",
+    type: "tabela",
+    database: "prod_dw",
   },
   {
     id: "12",
-    tableName: "vw_product_performance",
-    description: "Monthly product performance view joining tb_products, tb_sales_orders, and tb_regions.",
+    tableName: "vw_desempenho_produto",
+    description: "Visão mensal de desempenho de produtos unindo tb_produtos, tb_pedidos_venda e tb_regioes.",
     owner: "analytics",
-    tags: ["products", "sales", "join", "monthly"],
-    createdAt: "2024-05-05",
-    type: "view",
-    database: "prod_dwh",
+    tags: ["produtos", "vendas", "join", "mensal"],
+    createdAt: "05/05/2024",
+    type: "visao",
+    database: "prod_dw",
   },
 ];
 
@@ -143,77 +143,77 @@ export const INITIAL_CHAT: ChatMessage[] = [
   {
     id: "1",
     role: "user",
-    content: "Which queries should I use to join sales data with customers?",
-    timestamp: "10:24 AM",
+    content: "Quais consultas devo usar para cruzar dados de vendas com clientes?",
+    timestamp: "10:24",
   },
   {
     id: "2",
     role: "assistant",
-    content: `I found **3 queries** in the catalog that JOIN the \`tb_sales\` and \`tb_customers\` tables. Here they are:
+    content: `Encontrei **3 consultas** no catálogo que fazem JOIN entre as tabelas \`tb_pedidos_venda\` e \`tb_clientes\`. Veja:
 
-**1. vw_sales_by_customer**
-> Aggregated view joining sales orders with customers to provide revenue summaries per customer segment.
-> Owner: analytics · Tags: sales, customers, join
+**1. vw_vendas_por_cliente**
+> Visão agregada unindo pedidos de venda com clientes para resumos de receita por segmento.
+> Dono: analytics · Tags: vendas, clientes, join
 
-**2. qry_top_customers_join**
-> Ranks top 100 customers by LTV in the last 12 months using a join between tb_sales_orders and tb_customers.
-> Owner: analytics · Tags: sales, customers, join, ranking
+**2. qry_top_clientes_join**
+> Classifica os 100 melhores clientes por valor vitalício nos últimos 12 meses.
+> Dono: analytics · Tags: vendas, clientes, join, ranking
 
-**3. qry_churn_prediction_features**
-> Feature set combining purchase recency, frequency, and support signals — includes a customer join.
-> Owner: data-science · Tags: churn, ml, customers, join
+**3. qry_features_churn**
+> Conjunto de features combinando recência, frequência e sinais de suporte — inclui join com clientes.
+> Dono: ciencia-de-dados · Tags: churn, ml, clientes, join
 
-Would you like me to show you the SQL for any of these?`,
-    timestamp: "10:24 AM",
+Quer que eu mostre o SQL de alguma dessas consultas?`,
+    timestamp: "10:24",
   },
   {
     id: "3",
     role: "user",
-    content: "Show me all tables owned by the analytics team.",
-    timestamp: "10:26 AM",
+    content: "Mostre todas as tabelas que pertencem ao time de analytics.",
+    timestamp: "10:26",
   },
   {
     id: "4",
     role: "assistant",
-    content: `The **analytics** team owns **3 entries** in the catalog:
+    content: `O time de **analytics** possui **3 entradas** no catálogo:
 
-| Name | Type | Description |
-|------|------|-------------|
-| vw_sales_by_customer | View | Revenue summaries per customer segment |
-| qry_top_customers_join | Query | Top 100 customers by LTV |
-| vw_product_performance | View | Monthly product performance across regions |
+| Nome | Tipo | Descrição |
+|------|------|-----------|
+| vw_vendas_por_cliente | Visão | Resumos de receita por segmento de cliente |
+| qry_top_clientes_join | Consulta | Top 100 clientes por valor vitalício |
+| vw_desempenho_produto | Visão | Desempenho mensal de produtos por região |
 
-All entries are in the \`prod_dwh\` database. You can view their full details in the Catalog tab. Shall I look for related tables that analytics commonly joins with?`,
-    timestamp: "10:26 AM",
+Todas as entradas estão no banco \`prod_dw\`. Você pode ver os detalhes completos na aba Catálogo. Quer que eu busque tabelas relacionadas que o time de analytics costuma usar em joins?`,
+    timestamp: "10:26",
   },
   {
     id: "5",
     role: "user",
-    content: "What tags are most commonly used in the catalog?",
-    timestamp: "10:28 AM",
+    content: "Quais tags são mais usadas no catálogo?",
+    timestamp: "10:28",
   },
   {
     id: "6",
     role: "assistant",
-    content: `Based on the current catalog, here are the **most frequently used tags**:
+    content: `Com base no catálogo atual, aqui estão as **tags mais utilizadas**:
 
-| Tag | Count | 
-|-----|-------|
-| join | 5 entries |
-| customers | 5 entries |
-| sales | 4 entries |
-| master-data | 3 entries |
-| monthly | 2 entries |
-| marketing | 2 entries |
+| Tag | Ocorrências |
+|-----|-------------|
+| join | 5 entradas |
+| clientes | 5 entradas |
+| vendas | 4 entradas |
+| dados-mestre | 3 entradas |
+| mensal | 2 entradas |
+| marketing | 2 entradas |
 
-The **join** and **customers** tags are the most prevalent, which suggests the team frequently builds cross-domain queries linking transactional and CRM data. Would you like me to find all entries with a specific tag?`,
-    timestamp: "10:28 AM",
+As tags **join** e **clientes** são as mais frequentes, o que indica que o time frequentemente constrói consultas entre domínios, ligando dados transacionais e de CRM. Quer que eu encontre todas as entradas com uma tag específica?`,
+    timestamp: "10:28",
   },
 ];
 
 export const ALL_TAGS = [
-  "sales", "orders", "customers", "crm", "join", "aggregated", "revenue",
-  "finance", "monthly", "products", "inventory", "master-data", "ranking",
-  "marketing", "campaigns", "funnel", "conversion", "support", "csat",
-  "churn", "ml", "geography", "lookup", "transactional",
+  "vendas", "pedidos", "clientes", "crm", "join", "agregado", "receita",
+  "financeiro", "mensal", "produtos", "estoque", "dados-mestre", "ranking",
+  "marketing", "campanhas", "funil", "conversao", "suporte", "csat",
+  "churn", "ml", "geografia", "dominio", "transacional",
 ];

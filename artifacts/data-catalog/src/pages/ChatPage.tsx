@@ -11,11 +11,11 @@ import { INITIAL_CHAT, ChatMessage } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
 
 const MOCK_RESPONSES = [
-  "I searched the catalog for that. I found **2 matching entries** related to your query. Would you like me to show you the full SQL definitions?",
-  "Based on the catalog metadata, the most relevant table is `tb_customers` owned by the **crm-team**. It has tags: `customers`, `crm`, `master-data`.",
-  "I can see **3 queries** that reference that table. The most recently updated is `vw_product_performance`, created on **2024-05-05** by the analytics team.",
-  "That join pattern appears in **5 catalog entries**. The recommended approach uses `qry_top_customers_join` as your base, with a LEFT JOIN on `tb_products` via `product_id`.",
-  "I found no exact match, but **2 similar entries** exist with overlapping tags. Would you like me to suggest alternative queries from the analytics or data-science teams?",
+  "Pesquisei o catálogo e encontrei **2 entradas correspondentes** à sua consulta. Quer que eu mostre os detalhes completos?",
+  "Com base nos metadados do catálogo, a tabela mais relevante é `tb_clientes`, de propriedade do **time-crm**. Tags: `clientes`, `crm`, `dados-mestre`.",
+  "Vejo **3 consultas** que referenciam essa tabela. A mais recente é `vw_desempenho_produto`, criada em **05/05/2024** pelo time de analytics.",
+  "Esse padrão de join aparece em **5 entradas do catálogo**. A abordagem recomendada usa `qry_top_clientes_join` como base, com LEFT JOIN em `tb_produtos` via `id_produto`.",
+  "Não encontrei correspondência exata, mas **2 entradas similares** existem com tags sobrepostas. Quer que eu sugira consultas alternativas dos times de analytics ou ciência de dados?",
 ];
 
 function MessageBubble({ message }: { message: ChatMessage }) {
@@ -43,7 +43,6 @@ function MessageBubble({ message }: { message: ChatMessage }) {
     const lines = content.split("\n");
     const tableLines = lines.filter(l => l.includes("|"));
     const otherLines = lines.filter(l => !l.includes("|"));
-
     const tableRows = tableLines.filter(l => !l.match(/^\|[-| ]+\|$/));
 
     return (
@@ -107,9 +106,6 @@ function MessageBubble({ message }: { message: ChatMessage }) {
           <div className={cn("space-y-1", isUser ? "text-white" : "text-foreground")}>
             {message.content.split("\n").map((line, i) => {
               if (!line.trim()) return <br key={i} />;
-              if (line.startsWith("**") && line.endsWith("**")) {
-                return <p key={i} className="font-semibold">{line.slice(2, -2)}</p>;
-              }
               if (line.startsWith("> ")) {
                 return (
                   <p key={i} className={cn("pl-2 border-l-2 text-xs opacity-70", isUser ? "border-white/40" : "border-border")}>
@@ -141,7 +137,6 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const responseIndex = useRef(0);
 
   function scrollToBottom() {
@@ -153,7 +148,7 @@ export default function ChatPage() {
   }, [messages, isTyping]);
 
   function now() {
-    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   }
 
   function sendMessage() {
@@ -198,25 +193,25 @@ export default function ChatPage() {
   }
 
   const SUGGESTIONS = [
-    "Which tables have join queries?",
-    "Show me all master-data tables",
-    "Who owns the analytics queries?",
-    "Find all finance-related entries",
+    "Quais tabelas fazem join?",
+    "Mostre tabelas de dados mestre",
+    "Quem são os donos analytics?",
+    "Encontre entradas financeiras",
   ];
 
   return (
     <div className="flex flex-col h-full">
-      {/* Chat Header */}
+      {/* Cabeçalho do Chat */}
       <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-border flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Catalog AI Assistant</h2>
+            <h2 className="text-sm font-semibold text-foreground">Assistente IA do Catálogo</h2>
             <div className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span className="text-xs text-muted-foreground">Connected to catalog · {INITIAL_CHAT.length / 2} context threads</span>
+              <span className="text-xs text-muted-foreground">Conectado ao catálogo · {INITIAL_CHAT.length / 2} conversas de contexto</span>
             </div>
           </div>
         </div>
@@ -225,17 +220,16 @@ export default function ChatPage() {
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors border border-border"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          Reset chat
+          Reiniciar chat
         </button>
       </div>
 
-      {/* Messages area */}
+      {/* Área de mensagens */}
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-        {/* Context banner */}
         <div className="flex items-center justify-center">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted text-xs text-muted-foreground border border-border">
             <Database className="w-3.5 h-3.5 text-primary" />
-            AI has access to 12 catalog entries across 3 databases
+            A IA tem acesso a 12 entradas em 3 bancos de dados
           </div>
         </div>
 
@@ -261,7 +255,7 @@ export default function ChatPage() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggestions */}
+      {/* Sugestões */}
       <div className="px-6 pb-3 flex flex-wrap gap-2 flex-shrink-0">
         {SUGGESTIONS.map((s) => (
           <button
@@ -274,11 +268,10 @@ export default function ChatPage() {
         ))}
       </div>
 
-      {/* Input area */}
+      {/* Campo de entrada */}
       <div className="px-6 pb-6 flex-shrink-0">
         <div className="flex items-end gap-3 bg-white border border-border rounded-xl p-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
           <textarea
-            ref={inputRef}
             value={input}
             onChange={(e) => {
               setInput(e.target.value);
@@ -286,7 +279,7 @@ export default function ChatPage() {
               e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about tables, queries, owners, or tags... (Enter to send)"
+            placeholder="Pergunte sobre tabelas, consultas, responsáveis ou tags... (Enter para enviar)"
             rows={1}
             className="flex-1 text-sm text-foreground placeholder:text-muted-foreground bg-transparent focus:outline-none resize-none leading-relaxed"
             style={{ minHeight: "24px", maxHeight: "120px" }}
@@ -305,7 +298,7 @@ export default function ChatPage() {
           </button>
         </div>
         <p className="text-xs text-muted-foreground mt-1.5 text-center">
-          Shift+Enter for new line · Enter to send
+          Shift+Enter para nova linha · Enter para enviar
         </p>
       </div>
     </div>

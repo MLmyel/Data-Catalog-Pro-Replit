@@ -13,21 +13,21 @@ import {
 import { ALL_TAGS } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
 
-const PLACEHOLDER_SQL = `-- Paste your SQL query here
+const PLACEHOLDER_SQL = `-- Cole sua consulta SQL aqui
 SELECT
-  c.customer_id,
-  c.full_name,
+  c.id_cliente,
+  c.nome_completo,
   c.email,
-  SUM(o.total_amount) AS lifetime_value,
-  COUNT(o.order_id) AS total_orders,
-  MAX(o.created_at) AS last_order_date
-FROM tb_customers c
-LEFT JOIN tb_sales_orders o
-  ON c.customer_id = o.customer_id
-WHERE o.status = 'COMPLETED'
-  AND o.created_at >= DATEADD(month, -12, GETDATE())
-GROUP BY c.customer_id, c.full_name, c.email
-ORDER BY lifetime_value DESC;`;
+  SUM(p.valor_total) AS valor_vitalicio,
+  COUNT(p.id_pedido) AS total_pedidos,
+  MAX(p.criado_em) AS ultimo_pedido
+FROM tb_clientes c
+LEFT JOIN tb_pedidos_venda p
+  ON c.id_cliente = p.id_cliente
+WHERE p.status = 'CONCLUIDO'
+  AND p.criado_em >= DATEADD(month, -12, GETDATE())
+GROUP BY c.id_cliente, c.nome_completo, c.email
+ORDER BY valor_vitalicio DESC;`;
 
 export default function NewQueryPage() {
   const [queryName, setQueryName] = useState("");
@@ -101,19 +101,17 @@ export default function NewQueryPage() {
 
   function handleSave() {
     if (!queryName.trim()) {
-      alert("Please enter a query name.");
+      alert("Por favor, informe o nome da consulta.");
       return;
     }
     if (!sqlCode.trim()) {
-      alert("Please provide SQL code.");
+      alert("Por favor, insira o código SQL.");
       return;
     }
-    // Show success toast
     setShowToast(true);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setShowToast(false), 4000);
 
-    // Reset form
     setQueryName("");
     setOwner("");
     setSqlCode("");
@@ -123,19 +121,18 @@ export default function NewQueryPage() {
 
   return (
     <div className="p-6 space-y-6 max-w-4xl">
-      {/* Page title */}
       <div>
-        <h1 className="text-xl font-semibold text-foreground">New Query</h1>
+        <h1 className="text-xl font-semibold text-foreground">Nova Consulta</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Ingest a new SQL query or table definition into the catalog.
+          Cadastre uma nova consulta SQL ou definição de tabela no catálogo.
         </p>
       </div>
 
-      {/* Upload area */}
+      {/* Área de Upload */}
       <div className="bg-white rounded-xl border border-border p-5 space-y-3">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Upload className="w-4 h-4 text-primary" />
-          Upload SQL File
+          Enviar Arquivo SQL
         </div>
 
         <div
@@ -157,7 +154,7 @@ export default function NewQueryPage() {
               </div>
               <div className="text-center">
                 <p className="text-sm font-medium text-foreground">{uploadedFile}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">File loaded successfully · Click to replace</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Arquivo carregado · Clique para substituir</p>
               </div>
             </>
           ) : (
@@ -170,10 +167,10 @@ export default function NewQueryPage() {
               </div>
               <div className="text-center">
                 <p className="text-sm font-medium text-foreground">
-                  {isDragging ? "Drop your file here" : "Drag & drop your .sql file"}
+                  {isDragging ? "Solte o arquivo aqui" : "Arraste e solte seu arquivo .sql"}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  or <span className="text-primary font-medium">click to browse</span> · Supports .sql files
+                  ou <span className="text-primary font-medium">clique para selecionar</span> · Suporta arquivos .sql
                 </p>
               </div>
             </>
@@ -188,19 +185,19 @@ export default function NewQueryPage() {
         </div>
       </div>
 
-      {/* SQL Code Editor */}
+      {/* Editor de Código SQL */}
       <div className="bg-white rounded-xl border border-border p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
             <Code2 className="w-4 h-4 text-primary" />
-            SQL Code Editor
+            Editor de Código SQL
           </div>
           {sqlCode && (
             <button
               onClick={() => { setSqlCode(""); setUploadedFile(null); }}
               className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors"
             >
-              <X className="w-3 h-3" /> Clear
+              <X className="w-3 h-3" /> Limpar
             </button>
           )}
         </div>
@@ -209,7 +206,7 @@ export default function NewQueryPage() {
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
             <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-            <span className="ml-2 text-xs text-slate-400 font-mono">query.sql</span>
+            <span className="ml-2 text-xs text-slate-400 font-mono">consulta.sql</span>
           </div>
           <textarea
             value={sqlCode}
@@ -222,32 +219,30 @@ export default function NewQueryPage() {
         </div>
       </div>
 
-      {/* Metadata fields */}
+      {/* Metadados */}
       <div className="bg-white rounded-xl border border-border p-5 space-y-5">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <FileText className="w-4 h-4 text-primary" />
-          Query Metadata
+          Metadados da Consulta
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Query Name */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Query Name *
+              Nome da Consulta *
             </label>
             <input
               type="text"
               value={queryName}
               onChange={(e) => setQueryName(e.target.value)}
-              placeholder="e.g. qry_monthly_sales_summary"
+              placeholder="ex: qry_resumo_vendas_mensal"
               className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors font-mono"
             />
           </div>
 
-          {/* Owner */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Owner
+              Responsável
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -255,7 +250,7 @@ export default function NewQueryPage() {
                 type="text"
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
-                placeholder="e.g. analytics-team"
+                placeholder="ex: time-analytics"
                 className="w-full pl-8 pr-3 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
               />
             </div>
@@ -268,7 +263,6 @@ export default function NewQueryPage() {
             Tags
           </label>
 
-          {/* Selected tags */}
           {selectedTags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {selectedTags.map((tag) => (
@@ -289,7 +283,6 @@ export default function NewQueryPage() {
             </div>
           )}
 
-          {/* Tag input */}
           <div className="relative">
             <div className="flex gap-2">
               <div className="relative flex-1">
@@ -306,7 +299,7 @@ export default function NewQueryPage() {
                     if (e.key === "Escape") setShowTagSuggestions(false);
                   }}
                   onFocus={() => setShowTagSuggestions(true)}
-                  placeholder="Type a tag or choose from suggestions..."
+                  placeholder="Digite uma tag ou escolha das sugestões..."
                   className="w-full pl-8 pr-3 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
               </div>
@@ -314,13 +307,12 @@ export default function NewQueryPage() {
                 onClick={addCustomTag}
                 className="px-4 py-2.5 text-sm font-medium rounded-lg border border-border bg-white hover:bg-muted transition-colors"
               >
-                Add
+                Adicionar
               </button>
             </div>
 
-            {/* Suggestions */}
             {showTagSuggestions && filteredSuggestions.length > 0 && (
-              <div className="absolute top-full mt-1 left-0 right-12 bg-white border border-border rounded-lg shadow-lg z-20 py-1 max-h-40 overflow-y-auto">
+              <div className="absolute top-full mt-1 left-0 right-24 bg-white border border-border rounded-lg shadow-lg z-20 py-1 max-h-40 overflow-y-auto">
                 {filteredSuggestions.slice(0, 8).map((tag) => (
                   <button
                     key={tag}
@@ -337,25 +329,25 @@ export default function NewQueryPage() {
         </div>
       </div>
 
-      {/* Save button */}
+      {/* Botão Salvar */}
       <div className="flex items-center justify-between pt-1">
-        <p className="text-xs text-muted-foreground">* Required fields</p>
+        <p className="text-xs text-muted-foreground">* Campos obrigatórios</p>
         <button
           onClick={handleSave}
           className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 shadow-sm hover:shadow-md transition-all duration-150"
         >
           <Save className="w-4 h-4" />
-          Save and Catalog
+          Salvar e Catalogar
         </button>
       </div>
 
-      {/* Success Toast */}
+      {/* Toast de Sucesso */}
       {showToast && (
         <div className="fixed bottom-6 right-6 flex items-center gap-3 bg-emerald-600 text-white px-5 py-3.5 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 z-50">
           <CheckCircle className="w-5 h-5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-semibold">Query successfully cataloged!</p>
-            <p className="text-xs opacity-80">It is now available in the Data Catalog.</p>
+            <p className="text-sm font-semibold">Consulta catalogada com sucesso!</p>
+            <p className="text-xs opacity-80">Já está disponível no Catálogo de Dados.</p>
           </div>
           <button onClick={() => setShowToast(false)} className="ml-2 opacity-70 hover:opacity-100">
             <X className="w-4 h-4" />

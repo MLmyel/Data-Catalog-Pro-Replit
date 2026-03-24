@@ -17,15 +17,21 @@ import DeleteModal from "@/components/DeleteModal";
 import { cn } from "@/lib/utils";
 
 const TYPE_ICONS = {
-  table: Table,
-  view: Eye,
-  query: Code2,
+  tabela: Table,
+  visao: Eye,
+  consulta: Code2,
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  table: "bg-blue-50 text-blue-700 border-blue-100",
-  view: "bg-purple-50 text-purple-700 border-purple-100",
-  query: "bg-emerald-50 text-emerald-700 border-emerald-100",
+  tabela: "bg-blue-50 text-blue-700 border-blue-100",
+  visao: "bg-purple-50 text-purple-700 border-purple-100",
+  consulta: "bg-emerald-50 text-emerald-700 border-emerald-100",
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  tabela: "Tabela",
+  visao: "Visão",
+  consulta: "Consulta",
 };
 
 const TAG_COLORS = [
@@ -45,9 +51,9 @@ function tagColor(tag: string) {
 export default function CatalogPage() {
   const { isManager } = useRole();
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [tagFilter, setTagFilter] = useState<string>("all");
-  const [dbFilter, setDbFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("todos");
+  const [tagFilter, setTagFilter] = useState<string>("todas");
+  const [dbFilter, setDbFilter] = useState<string>("todos");
   const [entries, setEntries] = useState<CatalogEntry[]>(MOCK_CATALOG);
 
   const [deleteModal, setDeleteModal] = useState<{
@@ -68,9 +74,9 @@ export default function CatalogPage() {
         entry.description.toLowerCase().includes(q) ||
         entry.owner.toLowerCase().includes(q) ||
         entry.tags.some((t) => t.toLowerCase().includes(q));
-      const matchType = typeFilter === "all" || entry.type === typeFilter;
-      const matchTag = tagFilter === "all" || entry.tags.includes(tagFilter);
-      const matchDb = dbFilter === "all" || entry.database === dbFilter;
+      const matchType = typeFilter === "todos" || entry.type === typeFilter;
+      const matchTag = tagFilter === "todas" || entry.tags.includes(tagFilter);
+      const matchDb = dbFilter === "todos" || entry.database === dbFilter;
       return matchSearch && matchType && matchTag && matchDb;
     });
   }, [entries, search, typeFilter, tagFilter, dbFilter]);
@@ -84,30 +90,38 @@ export default function CatalogPage() {
     setDeleteModal({ open: false, id: "", name: "", type: "" });
   }
 
+  function clearFilters() {
+    setSearch("");
+    setTypeFilter("todos");
+    setTagFilter("todas");
+    setDbFilter("todos");
+  }
+
+  const hasFilters = search || typeFilter !== "todos" || tagFilter !== "todas" || dbFilter !== "todos";
+
   return (
     <div className="p-6 space-y-5">
-      {/* Page title */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-foreground">Data Catalog</h1>
+          <h1 className="text-xl font-semibold text-foreground">Catálogo de Dados</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Browse, search, and discover SQL queries and tables.
+            Explore, pesquise e descubra consultas SQL e tabelas catalogadas.
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground bg-white border border-border rounded-lg px-3 py-1.5">
           <Database className="w-4 h-4 text-primary" />
           <span className="font-medium text-foreground">{filtered.length}</span>
-          <span>of {entries.length} entries</span>
+          <span>de {entries.length} entradas</span>
         </div>
       </div>
 
-      {/* Search & Filters */}
+      {/* Busca e Filtros */}
       <div className="bg-white rounded-xl border border-border p-4 space-y-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by table name, description, owner, or tag..."
+            placeholder="Pesquisar por nome, descrição, responsável ou tag..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2.5 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
@@ -117,7 +131,7 @@ export default function CatalogPage() {
         <div className="flex flex-wrap gap-3">
           <div className="flex items-center gap-2">
             <Filter className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium">Filters:</span>
+            <span className="text-xs text-muted-foreground font-medium">Filtros:</span>
           </div>
 
           <select
@@ -125,10 +139,10 @@ export default function CatalogPage() {
             onChange={(e) => setTypeFilter(e.target.value)}
             className="text-sm px-3 py-1.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
           >
-            <option value="all">All Types</option>
-            <option value="table">Tables</option>
-            <option value="view">Views</option>
-            <option value="query">Queries</option>
+            <option value="todos">Todos os Tipos</option>
+            <option value="tabela">Tabelas</option>
+            <option value="visao">Visões</option>
+            <option value="consulta">Consultas</option>
           </select>
 
           <select
@@ -136,7 +150,7 @@ export default function CatalogPage() {
             onChange={(e) => setTagFilter(e.target.value)}
             className="text-sm px-3 py-1.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
           >
-            <option value="all">All Tags</option>
+            <option value="todas">Todas as Tags</option>
             {ALL_TAGS.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
@@ -147,47 +161,47 @@ export default function CatalogPage() {
             onChange={(e) => setDbFilter(e.target.value)}
             className="text-sm px-3 py-1.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
           >
-            <option value="all">All Databases</option>
+            <option value="todos">Todos os Bancos</option>
             {databases.map((db) => (
               <option key={db} value={db}>{db}</option>
             ))}
           </select>
 
-          {(search || typeFilter !== "all" || tagFilter !== "all" || dbFilter !== "all") && (
+          {hasFilters && (
             <button
-              onClick={() => { setSearch(""); setTypeFilter("all"); setTagFilter("all"); setDbFilter("all"); }}
+              onClick={clearFilters}
               className="text-xs text-primary hover:underline px-2"
             >
-              Clear all
+              Limpar filtros
             </button>
           )}
         </div>
       </div>
 
-      {/* Data Table */}
+      {/* Tabela de Dados */}
       <div className="bg-white rounded-xl border border-border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 border-b border-border">
                 <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Table / Query Name
+                  Nome da Tabela / Consulta
                 </th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Description
+                  Descrição
                 </th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Owner
+                  Responsável
                 </th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Tags
                 </th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Created
+                  Criado em
                 </th>
                 {isManager && (
                   <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    Actions
+                    Ações
                   </th>
                 )}
               </tr>
@@ -197,12 +211,12 @@ export default function CatalogPage() {
                 <tr>
                   <td colSpan={isManager ? 6 : 5} className="px-5 py-12 text-center">
                     <Search className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">No entries match your search.</p>
+                    <p className="text-sm text-muted-foreground">Nenhuma entrada encontrada para sua pesquisa.</p>
                     <button
-                      onClick={() => { setSearch(""); setTypeFilter("all"); setTagFilter("all"); setDbFilter("all"); }}
+                      onClick={clearFilters}
                       className="mt-2 text-xs text-primary hover:underline"
                     >
-                      Clear filters
+                      Limpar filtros
                     </button>
                   </td>
                 </tr>
@@ -218,7 +232,7 @@ export default function CatalogPage() {
                             TYPE_COLORS[entry.type]
                           )}>
                             <TypeIcon className="w-3 h-3" />
-                            {entry.type}
+                            {TYPE_LABELS[entry.type]}
                           </span>
                           <span className="font-mono text-sm font-medium text-foreground">
                             {entry.tableName}
@@ -263,9 +277,9 @@ export default function CatalogPage() {
                       {isManager && (
                         <td className="px-4 py-4 text-center">
                           <button
-                            onClick={() => openDelete(entry.id, entry.tableName, entry.type)}
+                            onClick={() => openDelete(entry.id, entry.tableName, TYPE_LABELS[entry.type])}
                             className="p-1.5 rounded-md text-destructive/50 hover:text-destructive hover:bg-destructive/10 transition-all duration-150 opacity-0 group-hover:opacity-100"
-                            title="Delete entry"
+                            title="Excluir entrada"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

@@ -30,13 +30,13 @@ export default function DeleteModal({ open, itemName, itemType, onConfirm, onCan
             <AlertTriangle className="w-5 h-5 text-destructive" />
           </div>
           <div className="flex-1">
-            <h3 className="text-base font-semibold text-foreground">Delete {itemType}</h3>
+            <h3 className="text-base font-semibold text-foreground">Excluir {itemType}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Are you sure you want to delete{" "}
+              Tem certeza que deseja excluir{" "}
               <span className="font-mono font-semibold text-foreground bg-muted px-1.5 py-0.5 rounded text-xs">
                 {itemName}
               </span>
-              ? This action cannot be undone.
+              ? Esta ação não pode ser desfeita.
             </p>
           </div>
         </div>
@@ -46,13 +46,13 @@ export default function DeleteModal({ open, itemName, itemType, onConfirm, onCan
             onClick={onCancel}
             className="flex-1 px-4 py-2 text-sm font-medium rounded-lg border border-border bg-white hover:bg-muted text-foreground transition-colors"
           >
-            Cancel
+            Cancelar
           </button>
           <button
             onClick={onConfirm}
             className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-destructive text-white hover:bg-destructive/90 transition-colors"
           >
-            Delete
+            Excluir
           </button>
         </div>
       </div>
