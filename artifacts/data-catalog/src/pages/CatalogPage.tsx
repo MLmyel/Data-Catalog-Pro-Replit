@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
 import {
   Search,
   Trash2,
@@ -10,6 +11,7 @@ import {
   Code2,
   Filter,
   Database,
+  ChevronRight,
 } from "lucide-react";
 import { MOCK_CATALOG, ALL_TAGS, CatalogEntry } from "@/lib/mockData";
 import { useRole } from "@/lib/roleContext";
@@ -50,6 +52,7 @@ function tagColor(tag: string) {
 
 export default function CatalogPage() {
   const { isManager } = useRole();
+  const [, navigate] = useLocation();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("todos");
   const [tagFilter, setTagFilter] = useState<string>("todas");
@@ -224,7 +227,11 @@ export default function CatalogPage() {
                 filtered.map((entry) => {
                   const TypeIcon = TYPE_ICONS[entry.type];
                   return (
-                    <tr key={entry.id} className="hover:bg-muted/30 transition-colors group">
+                    <tr
+                      key={entry.id}
+                      className="hover:bg-muted/30 transition-colors group cursor-pointer"
+                      onClick={() => navigate(`/catalogo/${entry.id}`)}
+                    >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2.5">
                           <span className={cn(
@@ -234,9 +241,10 @@ export default function CatalogPage() {
                             <TypeIcon className="w-3 h-3" />
                             {TYPE_LABELS[entry.type]}
                           </span>
-                          <span className="font-mono text-sm font-medium text-foreground">
+                          <span className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                             {entry.tableName}
                           </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity -ml-1" />
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5 pl-0.5">{entry.database}</p>
                       </td>
@@ -256,7 +264,7 @@ export default function CatalogPage() {
                           {entry.tags.map((tag) => (
                             <span
                               key={tag}
-                              onClick={() => setTagFilter(tag)}
+                              onClick={(e) => { e.stopPropagation(); setTagFilter(tag); }}
                               className={cn(
                                 "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium cursor-pointer hover:opacity-80 transition-opacity",
                                 tagColor(tag)
@@ -277,7 +285,7 @@ export default function CatalogPage() {
                       {isManager && (
                         <td className="px-4 py-4 text-center">
                           <button
-                            onClick={() => openDelete(entry.id, entry.tableName, TYPE_LABELS[entry.type])}
+                            onClick={(e) => { e.stopPropagation(); openDelete(entry.id, entry.tableName, TYPE_LABELS[entry.type]); }}
                             className="p-1.5 rounded-md text-destructive/50 hover:text-destructive hover:bg-destructive/10 transition-all duration-150 opacity-0 group-hover:opacity-100"
                             title="Excluir entrada"
                           >

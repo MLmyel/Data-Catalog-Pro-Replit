@@ -6,6 +6,7 @@ import Layout from "@/components/Layout";
 import CatalogPage from "@/pages/CatalogPage";
 import NewQueryPage from "@/pages/NewQueryPage";
 import ChatPage from "@/pages/ChatPage";
+import TableDetailPage from "@/pages/TableDetailPage";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={CatalogPage} />
+        <Route path="/catalogo/:id" component={TableDetailPage} />
         <Route path="/nova-consulta" component={NewQueryPage} />
         <Route path="/chat" component={ChatPage} />
         <Route component={NotFound} />
