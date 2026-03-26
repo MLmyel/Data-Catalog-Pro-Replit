@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   FilePlus,
@@ -68,6 +68,17 @@ function Sidebar() {
   const [location] = useLocation();
   const { isManager } = useRole();
   const [isExpanded, setIsExpanded] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (isExpanded && sidebarRef.current && !sidebarRef.current.contains(e.target as Node)) {
+        setIsExpanded(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isExpanded]);
 
   function openSidebar() {
     setIsExpanded(true);
@@ -78,7 +89,7 @@ function Sidebar() {
   }
 
   return (
-    <aside className={cn(
+    <aside ref={sidebarRef} className={cn(
       "relative flex-shrink-0 flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border",
       "transition-[width] duration-300 ease-in-out overflow-hidden",
       isExpanded ? "w-60" : "w-[60px]"
