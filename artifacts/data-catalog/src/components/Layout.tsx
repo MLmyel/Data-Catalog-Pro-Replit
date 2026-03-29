@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useRole } from "@/lib/roleContext";
 import { cn } from "@/lib/utils";
+import oracleLogo from "@assets/ORCL_1774809620248.png";
 
 const NAV_ITEMS = [
   {
@@ -33,13 +34,11 @@ const NAV_ITEMS = [
 
 function OracleLogo({ expanded }: { expanded: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 overflow-hidden">
-      <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-8">
-          <ellipse cx="16" cy="16" rx="15" ry="15" fill="none" stroke="#C74634" strokeWidth="3.5"/>
-          <ellipse cx="16" cy="16" rx="8.5" ry="8.5" fill="none" stroke="#C74634" strokeWidth="3.5"/>
-        </svg>
-      </div>
+    <div className={cn(
+      "flex items-center overflow-hidden transition-all duration-300",
+      expanded ? "gap-3" : "justify-center"
+    )}>
+      <img src={oracleLogo} alt="Oracle" className="w-8 h-8 flex-shrink-0" />
       <div className={cn(
         "overflow-hidden transition-all duration-300 ease-in-out",
         expanded ? "w-36 opacity-100" : "w-0 opacity-0"
