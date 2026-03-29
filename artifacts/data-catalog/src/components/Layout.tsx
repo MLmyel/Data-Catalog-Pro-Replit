@@ -38,7 +38,7 @@ function OracleLogo({ expanded }: { expanded: boolean }) {
       "flex items-center overflow-hidden transition-all duration-300",
       expanded ? "gap-3" : "justify-center"
     )}>
-      <img src={oracleLogo} alt="Oracle" className="w-8 h-8 flex-shrink-0" />
+      <img src={oracleLogo} alt="Oracle" className="h-6 flex-shrink-0 object-contain" />
       <div className={cn(
         "overflow-hidden transition-all duration-300 ease-in-out",
         expanded ? "w-36 opacity-100" : "w-0 opacity-0"
