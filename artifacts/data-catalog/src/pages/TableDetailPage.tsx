@@ -24,12 +24,152 @@ import {
   Layers,
   Hash,
   Trash2,
+  Copy,
+  Check,
 } from "lucide-react";
 import { MOCK_CATALOG } from "@/lib/mockData";
 import { useRole } from "@/lib/roleContext";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import DeleteModal from "@/components/DeleteModal";
+
+/* ─── SQL Syntax Highlighter ───────────────────────────────────────── */
+
+const SQL_KEYWORDS = /\b(SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|ON|AND|OR|NOT|NULL|IS|IN|BETWEEN|LIKE|EXISTS|CASE|WHEN|THEN|ELSE|END|AS|DISTINCT|GROUP\s+BY|ORDER\s+BY|HAVING|WITH|UNION|INTERSECT|EXCEPT|LIMIT|OFFSET|BY|DESC|ASC|INTO|INSERT|UPDATE|DELETE|SET|VALUES|CREATE|TABLE|VIEW|INDEX|DROP|ALTER|ADD|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|DEFAULT|CHECK|CONSTRAINT|ALL|ANY|SOME|OVER|PARTITION|ROWS|RANGE|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT\s+ROW|TRUE|FALSE|CAST|CONVERT|TRIM|LEFT|RIGHT)\b/gi;
+
+const SQL_FUNCTIONS = /\b(COUNT|SUM|AVG|MAX|MIN|ROUND|FLOOR|CEIL|ABS|COALESCE|NULLIF|ISNULL|NVL|FORMAT|TO_DATE|TO_CHAR|TO_NUMBER|DATEADD|DATEDIFF|DATEPART|DATENAME|GETDATE|NOW|CURRENT_DATE|CURRENT_TIMESTAMP|ROW_NUMBER|RANK|DENSE_RANK|NTILE|LAG|LEAD|FIRST_VALUE|LAST_VALUE|SUBSTR|SUBSTRING|LENGTH|UPPER|LOWER|REPLACE|CONCAT|TRIM|LTRIM|RTRIM|SPLIT_PART|STRPOS|CHARINDEX|PATINDEX|CAST|CONVERT|DECODE|SIGN|POWER|SQRT|MOD|TRUNC|EXTRACT|DATE_TRUNC|DATE_PART|YEAR|MONTH|DAY|HOUR|MINUTE|SECOND|IIF|CHOOSE|STUFF|STUFF|STRING_AGG|LISTAGG|GROUP_CONCAT|ARRAY_AGG|JSON_AGG|UNNEST|GENERATE_SERIES|REGEXP_REPLACE|REGEXP_MATCH|LIKE)\s*(?=\()/gi;
+
+function escapeHtml(str: string) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function highlightLine(raw: string): string {
+  // 1. Check for pure comment line first
+  const commentMatch = raw.match(/^(\s*)(--.*)/);
+  if (commentMatch) {
+    const indent = escapeHtml(commentMatch[1]);
+    const comment = escapeHtml(commentMatch[2]);
+    return `${indent}<span style="color:#6a9955;font-style:italic">${comment}</span>`;
+  }
+
+  // 2. Split on inline comments (-- ...) to protect them
+  const commentIdx = raw.indexOf("--");
+  let code = commentIdx !== -1 ? raw.slice(0, commentIdx) : raw;
+  const trailingComment = commentIdx !== -1 ? raw.slice(commentIdx) : "";
+
+  // 3. Tokenize: protect string literals first
+  const parts: { text: string; type: "string" | "code" }[] = [];
+  let remaining = code;
+  const strRegex = /'[^']*'/g;
+  let lastIndex = 0;
+  let m: RegExpExecArray | null;
+  strRegex.lastIndex = 0;
+  while ((m = strRegex.exec(code)) !== null) {
+    if (m.index > lastIndex) parts.push({ text: code.slice(lastIndex, m.index), type: "code" });
+    parts.push({ text: m[0], type: "string" });
+    lastIndex = m.index + m[0].length;
+  }
+  if (lastIndex < code.length) parts.push({ text: code.slice(lastIndex), type: "code" });
+
+  // 4. Highlight code segments
+  let html = parts.map(({ text, type }) => {
+    if (type === "string") {
+      return `<span style="color:#ce9178">${escapeHtml(text)}</span>`;
+    }
+    let t = escapeHtml(text);
+    // Functions (before keywords so CAST etc. get function color when followed by paren)
+    t = t.replace(SQL_FUNCTIONS, (fn) => `<span style="color:#dcdcaa">${fn}</span>`);
+    // Reset lastIndex (global regex)
+    SQL_FUNCTIONS.lastIndex = 0;
+    // Keywords
+    t = t.replace(SQL_KEYWORDS, (kw) => `<span style="color:#569cd6;font-weight:600">${kw}</span>`);
+    SQL_KEYWORDS.lastIndex = 0;
+    // Numbers
+    t = t.replace(/\b(\d+\.?\d*)\b/g, `<span style="color:#b5cea8">$1</span>`);
+    return t;
+  }).join("");
+
+  // 5. Append inline comment
+  if (trailingComment) {
+    html += `<span style="color:#6a9955;font-style:italic">${escapeHtml(trailingComment)}</span>`;
+  }
+
+  return html;
+}
+
+function SqlViewer({ sql }: { sql: string }) {
+  const [copied, setCopied] = useState(false);
+
+  function handleCopy() {
+    navigator.clipboard.writeText(sql).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  const lines = sql.split("\n");
+
+  return (
+    <div className="bg-white rounded-xl border border-border overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/30">
+        <div className="flex items-center gap-2">
+          <Code2 className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-semibold text-foreground">Consulta SQL</h2>
+          <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+            {lines.length} linhas
+          </span>
+        </div>
+        <button
+          onClick={handleCopy}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+        >
+          {copied
+            ? <><Check className="w-3.5 h-3.5 text-emerald-500" /> Copiado!</>
+            : <><Copy className="w-3.5 h-3.5" /> Copiar SQL</>
+          }
+        </button>
+      </div>
+
+      {/* Code area */}
+      <div className="overflow-x-auto" style={{ background: "#1e1e2e" }}>
+        {/* Dot row decoration */}
+        <div className="flex items-center gap-1.5 px-4 py-2.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#ff5f57" }} />
+          <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#ffbd2e" }} />
+          <div className="w-2.5 h-2.5 rounded-full" style={{ background: "#28c840" }} />
+          <span className="ml-2 text-xs font-mono" style={{ color: "rgba(255,255,255,0.25)" }}>SQL Query</span>
+        </div>
+        <table className="w-full font-mono text-[13px] leading-6">
+          <tbody>
+            {lines.map((line, i) => (
+              <tr key={i} className="group" style={{ transition: "background 0.1s" }}
+                onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.035)")}
+                onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+              >
+                <td
+                  className="text-right select-none pl-4 pr-4 w-10"
+                  style={{ color: "rgba(255,255,255,0.22)", fontSize: "12px", verticalAlign: "top", paddingTop: "0px", userSelect: "none" }}
+                >
+                  {i + 1}
+                </td>
+                <td
+                  className="pr-8 whitespace-pre"
+                  style={{ color: "#d4d4d4", verticalAlign: "top" }}
+                  dangerouslySetInnerHTML={{ __html: highlightLine(line) }}
+                />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="h-4" />
+      </div>
+    </div>
+  );
+}
 
 const TYPE_ICONS = { tabela: Table, visao: Eye, consulta: Code2 };
 const TYPE_COLORS: Record<string, string> = {

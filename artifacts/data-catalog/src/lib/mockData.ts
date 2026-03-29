@@ -36,6 +36,7 @@ export interface CatalogEntry {
   schema: string;
   rowCount: string;
   fields: FieldDefinition[];
+  sqlQuery?: string;
 }
 
 export interface ChatMessage {
@@ -190,6 +191,28 @@ export const MOCK_CATALOG: CatalogEntry[] = [
     database: "prod_dw",
     schema: "financeiro",
     rowCount: "Calculada dinamicamente",
+    sqlQuery: `SELECT
+    FORMAT(pv.dt_pedido, 'yyyy-MM')                               AS ano_mes,
+    pr.categoria                                                   AS categoria_produto,
+    r.regiao_macro                                                 AS regiao,
+    COUNT(DISTINCT pv.id_pedido)                                   AS qtd_pedidos,
+    SUM(pv.valor_total)                                            AS receita_bruta,
+    SUM(pv.valor_desconto)                                         AS total_descontos,
+    SUM(pv.valor_total) - SUM(pv.valor_desconto)                   AS receita_liquida,
+    (SUM(pv.valor_total) - SUM(pv.valor_desconto))
+        / NULLIF(COUNT(DISTINCT pv.id_pedido), 0)                  AS ticket_medio
+FROM prod_dw.financeiro.tb_pedidos_venda   pv
+JOIN prod_dw.produto.tb_produtos           pr  ON pr.id_produto = pv.id_produto
+JOIN prod_dw.dominio.tb_regioes            r   ON r.id_regiao   = pv.id_regiao
+WHERE
+    pv.status = 'ENTREGUE'
+GROUP BY
+    FORMAT(pv.dt_pedido, 'yyyy-MM'),
+    pr.categoria,
+    r.regiao_macro
+ORDER BY
+    ano_mes         DESC,
+    receita_liquida DESC;`,
     fields: [
       { name: "ano_mes", type: "CHAR(7)", nullable: false, description: "Período de referência no formato YYYY-MM (ex: 2024-03)." },
       { name: "categoria_produto", type: "VARCHAR(80)", nullable: false, description: "Categoria hierárquica do produto." },
@@ -266,6 +289,31 @@ export const MOCK_CATALOG: CatalogEntry[] = [
     database: "prod_dw",
     schema: "analytics",
     rowCount: "100 registros fixos",
+    sqlQuery: `WITH pedidos_12m AS (
+    SELECT
+        pv.id_cliente,
+        COUNT(pv.id_pedido)                               AS total_pedidos_12m,
+        SUM(pv.valor_total)                               AS receita_12m,
+        SUM(pv.valor_total) / NULLIF(COUNT(pv.id_pedido), 0) AS ticket_medio_12m
+    FROM prod_dw.vendas.tb_pedidos_venda pv
+    WHERE pv.status    = 'ENTREGUE'
+      AND pv.dt_pedido >= DATEADD(month, -12, GETDATE())
+    GROUP BY pv.id_cliente
+)
+SELECT
+    ROW_NUMBER() OVER (ORDER BY p.receita_12m DESC)       AS ranking,
+    c.id_cliente,
+    c.nome_completo,
+    c.email,
+    c.segmento,
+    p.receita_12m,
+    p.total_pedidos_12m,
+    p.ticket_medio_12m
+FROM pedidos_12m                       p
+JOIN prod_dw.clientes.tb_clientes      c  ON c.id_cliente = p.id_cliente
+WHERE c.ativo = TRUE
+ORDER BY p.receita_12m DESC
+LIMIT 100;`,
     fields: [
       { name: "ranking", type: "INT", nullable: false, description: "Posição do cliente no ranking (1 = maior receita)." },
       { name: "id_cliente", type: "BIGINT", nullable: false, isForeignKey: true, foreignRef: "tb_clientes.id_cliente", description: "Identificador do cliente." },
@@ -416,6 +464,58 @@ export const MOCK_CATALOG: CatalogEntry[] = [
     database: "prod_dw",
     schema: "ml",
     rowCount: "~2,1 mi (1 por cliente)",
+    sqlQuery: `WITH rfm AS (
+    -- Recência, Frequência e Valor Monetário (últimos 12 meses)
+    SELECT
+        id_cliente,
+        DATEDIFF(day, MAX(dt_pedido), GETDATE())            AS recencia_dias,
+        COUNT(id_pedido)                                     AS frequencia_12m,
+        SUM(valor_total)                                     AS valor_monetario_12m,
+        SUM(valor_total) / NULLIF(COUNT(id_pedido), 0)       AS ticket_medio
+    FROM prod_dw.vendas.tb_pedidos_venda
+    WHERE dt_pedido >= DATEADD(month, -12, GETDATE())
+      AND status     = 'ENTREGUE'
+    GROUP BY id_cliente
+),
+suporte AS (
+    -- Histórico de chamados de suporte (últimos 6 meses)
+    SELECT
+        id_cliente,
+        COUNT(id_chamado)    AS qtd_chamados_6m,
+        AVG(csat_score)      AS csat_medio
+    FROM cx_db.suporte.tb_chamados_suporte
+    WHERE dt_abertura >= DATEADD(month, -6, GETDATE())
+    GROUP BY id_cliente
+),
+mkt AS (
+    -- Engajamento com campanhas de marketing (últimos 3 meses)
+    SELECT
+        id_cliente,
+        COUNT(id_envio)                                              AS campanhas_recebidas_3m,
+        AVG(CASE WHEN fl_aberto = 1 THEN 1.0 ELSE 0.0 END) * 100   AS taxa_abertura_email
+    FROM marketing_db.campanhas.tb_envios_campanha
+    WHERE dt_envio >= DATEADD(month, -3, GETDATE())
+    GROUP BY id_cliente
+)
+SELECT
+    c.id_cliente,
+    COALESCE(r.recencia_dias,          999)  AS recencia_dias,
+    COALESCE(r.frequencia_12m,           0)  AS frequencia_12m,
+    COALESCE(r.valor_monetario_12m,    0.0)  AS valor_monetario_12m,
+    COALESCE(r.ticket_medio,           0.0)  AS ticket_medio,
+    COALESCE(s.qtd_chamados_6m,          0)  AS qtd_chamados_6m,
+    s.csat_medio                             AS csat_medio,
+    COALESCE(m.campanhas_recebidas_3m,   0)  AS campanhas_recebidas_3m,
+    m.taxa_abertura_email                    AS taxa_abertura_email,
+    c.segmento,
+    NULL                                     AS label_churn,  -- definido em pós-processo
+    CAST(GETDATE() AS DATE)                  AS dt_referencia
+FROM prod_dw.clientes.tb_clientes            c
+LEFT JOIN rfm     r  ON r.id_cliente = c.id_cliente
+LEFT JOIN suporte s  ON s.id_cliente = c.id_cliente
+LEFT JOIN mkt     m  ON m.id_cliente = c.id_cliente
+WHERE c.ativo = TRUE
+ORDER BY c.id_cliente;`,
     fields: [
       { name: "id_cliente", type: "BIGINT", nullable: false, isPrimaryKey: true, description: "Identificador único do cliente." },
       { name: "recencia_dias", type: "INT", nullable: false, description: "Dias desde o último pedido (feature de recência)." },
